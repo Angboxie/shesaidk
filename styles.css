@@ -566,9 +566,11 @@ html, body {
 .res-gif {
   width: 100%;
   max-width: 340px;
+  max-height: 280px;
   border-radius: 16px;
   display: block;
   margin-bottom: 14px;
+  object-fit: cover;
 }
 .score-big {
   font-family: 'Syne', sans-serif;
