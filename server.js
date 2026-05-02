@@ -3,7 +3,7 @@ const https = require("https");
 const fs = require("fs");
 const path = require("path");
 
-const API_KEY = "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";
+const API_KEY = process.env.OPENAI_KEY || "";
 const PORT = 3000;
 
 const MIME = {
