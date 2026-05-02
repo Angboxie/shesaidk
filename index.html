@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SheSaidK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ SCREEN 1: SPLASH ══ -->
+  <div id="screen-splash" class="screen">
+    <span class="splash-rose">🌹</span>
+    <div class="splash-title">SheSaidK</div>
+    <p class="splash-tag">how cooked are you really?</p>
+  </div>
+
+  <!-- ══ SCREEN 2: AUTH ══ -->
+  <div id="screen-auth" class="screen">
+    <div class="auth-logo-row">
+      <span class="auth-logo-icon">🌹</span>
+      <div class="auth-logo-name">SheSaidK</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div id="auth-form-wrap">
+      <div class="fg">
+        <label>Username</label>
+        <input type="text" id="inp-user" placeholder="yourname" autocomplete="username">
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="inp-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <div id="signup-extra" style="display:none">
+        <div class="fg">
+          <label>Display Name</label>
+          <input type="text" id="inp-name" placeholder="The name they'll see">
+        </div>
+        <div class="fg">
+          <label>Your emoji avatar</label>
+          <input type="text" id="inp-emoji" class="emoji-input" placeholder="😂" maxlength="8" inputmode="none" autocomplete="off" spellcheck="false" readonly>
+        </div>
+      </div>
+      <div class="auth-err" id="auth-err"></div>
+      <button class="btn-red" id="auth-cta" onclick="handleAuth()">Let's Go</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 3: HOME ══ -->
+  <div id="screen-home" class="screen">
+    <div class="home-top">
+      <p class="home-greeting" id="home-greet">hey there 👋</p>
+      <div class="home-title">SheSaidK 🌹</div>
+    </div>
+    <div class="home-body">
+      <div class="home-actions">
+        <button class="action-card" onclick="goPaste('upload')">
+          <span class="action-icon">📸</span>
+          <span class="action-text">Upload Screenshot</span>
+          <span class="action-arrow">›</span>
+        </button>
+        <button class="action-card" onclick="goPaste('text')">
+          <span class="action-icon">💬</span>
+          <span class="action-text">Paste Your Texts</span>
+          <span class="action-arrow">›</span>
+        </button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Times Cooked 🍳</div>
+          <div class="stat-val" id="stat-cooked">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Days Since Last W 💀</div>
+          <div class="stat-val" id="stat-w">never lol</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 4: PASTE / UPLOAD ══ -->
+  <div id="screen-paste" class="screen">
+    <div class="screen-hdr">
+      <button class="back-btn" onclick="showScreen('home')">←</button>
+      <div class="screen-hdr-title">spill the tea ☕</div>
+    </div>
+    <div class="paste-content">
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <div class="upload-icon">☁️</div>
+        <div class="upload-main">tap to upload screenshot</div>
+        <div class="upload-sub">max 100mb</div>
+        <input type="file" id="file-input" accept="image/*" onchange="handleFile(event)">
+      </div>
+      <div class="divider">— or —</div>
+      <div class="textarea-wrap">
+        <textarea class="text-area" id="text-area" placeholder="paste your texts here... (100 words max)" rows="5" oninput="handleTextChange()"></textarea>
+      </div>
+      <div class="word-count" id="word-count">100 words left</div>
+      <div class="file-card" id="file-card">
+        <div class="file-top">
+          <div class="file-left">
+            <span class="file-emoji">🖼️</span>
+            <div>
+              <div class="file-nm" id="file-nm">image.png</div>
+              <div class="file-sz" id="file-sz">0 KB</div>
+            </div>
+          </div>
+          <button class="dismiss" onclick="removeFile()">✕</button>
+        </div>
+        <div class="prog-bg"><div class="prog-fill"></div></div>
+      </div>
+    </div>
+    <div class="paste-btns">
+      <button class="btn-ghost" onclick="showScreen('home')">Cancel</button>
+      <button class="btn-red pulsing" id="calc-btn" onclick="doCalculate()" disabled>Calculate 🔥</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 5: LOADING ══ -->
+  <div id="screen-loading" class="screen">
+    <button class="back-btn loading-back" onclick="showScreen('paste')">←</button>
+    <img class="loading-gif" id="loading-gif" src="https://media.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif" alt="calculating">
+    <div class="load-bar-wrap">
+      <div class="load-bar-bg">
+        <div class="load-bar-fill" id="load-bar"></div>
+      </div>
+    </div>
+    <div class="load-txt" id="load-txt">reading the red flags... 🚩</div>
+  </div>
+
+  <!-- ══ SCREEN 6: RESULTS ══ -->
+  <div id="screen-results" class="screen">
+    <div class="res-main">
+      <img class="res-gif" id="res-gif" src="" alt="result">
+      <div class="score-big" id="res-score">0% Cooked</div>
+      <div class="tier-name" id="res-tier"></div>
+      <div class="res-quote" id="res-quote"></div>
+    </div>
+    <div class="res-btns">
+      <button class="btn-red" onclick="showScreen('home')">🏠 Back To Home</button>
+      <button class="btn-ghost" onclick="showScreen('friends')">👀 Who's Most Cooked?</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN 7: FRIENDS / LEADERBOARD ══ -->
+  <div id="screen-friends" class="screen">
+    <div class="lb-head-title">Cooked Mandem 🏆</div>
+    <div class="lb-head-sub">of the week</div>
+    <div class="podium" id="podium"></div>
+    <div class="lb-section-title">full rankings</div>
+    <div class="rank-list" id="rank-list"></div>
+  </div>
+
+  <!-- ══ SCREEN 8: SETTINGS ══ -->
+  <div id="screen-settings" class="screen">
+    <div class="screen-title">Settings</div>
+    <div class="settings-profile">
+      <div class="settings-avatar" id="s-avatar-display">😊</div>
+      <div class="settings-meta">
+        <div class="settings-dname" id="s-dname-display">Name</div>
+        <div class="settings-uname" id="s-uname-display">@username</div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Edit Profile</div>
+      <div class="fg">
+        <label>Display Name</label>
+        <input type="text" id="s-inp-name" placeholder="Your display name">
+      </div>
+      <div class="fg">
+        <label>Avatar Emoji</label>
+        <input type="text" id="s-inp-emoji" class="emoji-input" placeholder="😊" maxlength="8" inputmode="none" autocomplete="off" spellcheck="false" readonly>
+      </div>
+      <button class="btn-red" id="save-profile-btn" onclick="saveProfile()">Save Changes</button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Account</div>
+      <button class="btn-logout" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+
+  <!-- ══ BOTTOM NAV ══ -->
+  <nav id="bottom-nav" class="hidden">
+    <button class="nav-btn active" id="nav-home" onclick="navHome()">
+      <span>🍳</span>
+      <span class="lbl">home</span>
+    </button>
+    <button class="nav-btn" id="nav-friends" onclick="navFriends()">
+      <span>👥</span>
+      <span class="lbl">friends</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="navSettings()">
+      <span>⚙️</span>
+      <span class="lbl">settings</span>
+    </button>
+  </nav>
+  <div class="toast" id="toast"></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
